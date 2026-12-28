@@ -9,7 +9,6 @@
 | 完成播报（含可选完成提示音） | `dsh-completion-announcer` | BetterDSH 控制面板 → 完成播报 |
 | 跨对话上下文注入 | `dsh-session-context-bridge` | BetterDSH 控制面板 → 跨对话上下文注入；工具 `session_find` / `session_inject_context` |
 
-旧四个插件已经从当前 Desktop profile 中移除，源码目录仍保留在 `大肥鱼工作区` 里作为历史参考；以后修改请只改本目录 `betterdsh`，不要再安装旧包。当前只有一个插件行 `betterdsh`，以及左侧栏唯一的新入口 **BetterDSH**。
 
 适配 DSH `0.3.0-rc.5`（`engines.dsh: ^0.3.0-rc.5`）。
 
