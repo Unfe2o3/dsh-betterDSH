@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "BetterDSH",
+    "description": "Combines screenshot inbox, conversation cleaner, completion announcer (with an optional persistent completion chime), and cross-session context injection into one plugin with a single BetterDSH control panel and per-feature switches."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "betterdsh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "把截图收件箱、对话清理、完成播报（可选完成提示音）和跨对话上下文注入合并为一个插件，并提供统一的 BetterDSH 控制面板开关。",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "host",
+    "search.js",
+    "clipboard-watcher.ps1",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "assets",
+    "LICENSE",
+    "README.md",
+    "scripts",
+    "src",
+    "tests"
+  ],
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "test": "node tests/self-check.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
