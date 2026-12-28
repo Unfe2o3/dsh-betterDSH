@@ -9,8 +9,9 @@
 | 完成播报（含可选完成提示音） | `dsh-completion-announcer` | BetterDSH 控制面板 → 完成播报 |
 | 跨对话上下文注入 | `dsh-session-context-bridge` | BetterDSH 控制面板 → 跨对话上下文注入；工具 `session_find` / `session_inject_context` |
 
+旧四个插件已经从当前 Desktop profile 中移除，源码目录仍保留在 `大肥鱼工作区` 里作为历史参考；以后修改请只改本目录 `betterdsh`，不要再安装旧包。当前只有一个插件行 `betterdsh`，以及左侧栏唯一的新入口 **BetterDSH**。
 
-适配 DSH `0.3.0-rc.5`（`engines.dsh: ^0.3.0-rc.5`）。
+适配 DSH `0.4.0-rc.1`（`engines.dsh: ^0.4.0-rc.1`）。0.3.0-rc.5 的历史验证记录保留在下文。
 
 ## 控制面板
 
@@ -128,6 +129,23 @@ $env:ELECTRON_RUN_AS_NODE='1'
 - 实际关闭提示音开关后，`settings.json` 写回 `"completionSound": false`；此时再点「试播弹窗」仍弹窗，但「上次播放」保持 22:47:29 不变，证明关闭时只弹窗不播放。
 - 审查后补充的边界修复：Client 改为按 Host 固化的每次完成 `sound` 意向播放（不再被轮询时的当前偏好二次屏蔽，自检回归覆盖“开启→完成→轮询前关闭→仍按意向响一次”）；提示音开关、试听与重试按钮改用 `aria-disabled` / `aria-busy` 保留键盘焦点，并加处理函数防重复；总览在“已暂停但提示音偏好为开启”时明确标注「暂停播报期间不生效」。最终重建后实际点击开关开启再关闭，保存完成后焦点仍停留在开关上，设置文件最终写回 `false`。
 - 验证结束后，临时会话已从侧栏归档清理；DSH 窗口已恢复到原对话。最终保留的设置为默认值 `completionSound: false`。
+
+## DSH 0.4.0-rc.1 兼容性检查（2026-12-28）
+
+在本机将 DSH 升级到 `0.4.0-rc.1` 后做了检查。升级后 `engines.dsh` 仍为 `^0.3.0-rc.5`，DSH 因此拒绝加载 betterdsh（`Config.listConfigs` 中读不到 `include:betterdsh`，左侧栏也没有入口）。本次只把 `package.json` 的 `engines.dsh` 改为 `^0.4.0-rc.1`，未改功能代码。修改后：
+
+- 用 `plugin_manager` 启用 `betterdsh` 返回 `application: "applied"`；`Config.listConfigs` 能读到 `include:betterdsh`；`sidebar.panellist` 中的 `betterdsh` 条目为 active。
+- `tests/self-check.mjs` 通过，输出 `betterdsh self-check: ok (completion sound persistence, playback and failure recovery included)`。
+- BetterDSH 总览和四个页签均可打开：截图收件箱显示「正在监听截图」；对话清理显示「60 个对话 / 8 个已归档」，工作区筛选可用；完成播报显示「正在监听输出完成」，完成提示音为「已关闭」；跨对话上下文注入显示默认模式「发送消息（唤醒）」。
+- `session_find` 正常返回候选对话；用不存在的目标 id 调用 `session_inject_context` 时，请求走到了 `sessionController.resolveAgent` 并正确返回 `session ... not found`。
+- 核对了 0.4.0 升级指南中与插件相关的部分：`workspace` 存储域升到 v3、`Workspace.path` / `status()` 移除、`WorkspaceView` 新增 `defaultEnvironmentId`、`workspace/session-stop` 改为 `{ sessionIds }`。betterdsh 没有直接使用上述被移除的工作区公开方法或事件；`workspaceRegistry.archivedSessionIds`、`pinnedSessionIds`、`entities` 和 `entity.detachSession` 仍在，`sessionPersistence` 的 JSONL 后端仍保留 `root`。
+- 未在 0.4.0-rc.1 上重新执行端到端的「勾选 → 归档 → 二次确认彻底删除」流程，也未重新验证真实截图投递、真实完成弹窗 / 提示音和向另一对话成功注入；这些功能在 0.3.0-rc.5 上做过验证，其 Host 依赖接口在本版本仍存在。
+
+### 已知风险与后续维护
+
+- `host/cleaner.js` 仍通过运行时内部字段强制释放会话：`workspaceRegistry.entities` / `entity.record`、`agents.store` / `agents.detachEntered`、`sessions.store` / `sessions.detachEntered`，并直接按 `sessionPersistence.root` 删除目录。当前离线版 `0.4.0-rc.1` 中这些字段仍在，但它们不是公开 API；后续版本更适合迁移到正式的 `workspaceRegistry.deleteSession()` 和持久化删除接口。
+- `src/client/legacy-cleaner.js` 中用于切回默认归档过滤的 `uiWorkspace.view.setArchivedFilter` 在新版已不存在。代码有存在性判断，不会报错，但这一步会静默跳过，在「显示已归档」视图下归档后可能仍看到已归档行，属于轻微行为差异。
+- 本次除 `engines.dsh` 声明外未修改功能代码；上述两项属于内部依赖风险，不影响当前版本重新加载和面板使用。
 
 ## 限制
 
