@@ -1,9 +1,26 @@
 {
   "name": "betterdsh",
   "version": "1.0.0",
-  "private": true,
+  "private": false,
   "description": "把截图收件箱、对话清理、完成播报（可选完成提示音）和跨对话上下文注入合并为一个插件，并提供统一的 BetterDSH 控制面板开关。",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Unfe2o3/dsh-betterDSH.git"
+  },
+  "homepage": "https://github.com/Unfe2o3/dsh-betterDSH#readme",
+  "bugs": {
+    "url": "https://github.com/Unfe2o3/dsh-betterDSH/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "screenshot",
+    "session-cleaner",
+    "completion-announcer",
+    "context-bridge"
+  ],
   "type": "module",
   "main": "./index.js",
   "engines": {
@@ -26,6 +43,8 @@
     "locale/*.json",
     "icon.svg",
     "assets",
+    "docs",
+    "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "scripts",
@@ -34,7 +53,11 @@
   ],
   "scripts": {
     "build:client": "node scripts/build-client.mjs",
-    "test": "node tests/self-check.mjs"
+    "test": "node tests/self-check.mjs",
+    "check": "node tests/self-check.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dsh": {
     "bundle": {
